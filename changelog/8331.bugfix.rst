@@ -1,0 +1,1 @@
+:meth:`~sunpy.map.GenericMap.draw_contours` now applies the same default plot title and axis labels as :meth:`~sunpy.map.GenericMap.plot` when used without a preceding map plot. Pass ``annotate=False`` to disable this behavior.

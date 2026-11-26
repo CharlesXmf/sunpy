@@ -238,6 +238,44 @@ def test_draw_contours_aia_fill(aia171_test_map):
     aia171_test_map.draw_contours(u.Quantity(np.arange(1, 100, 10), 'percent'), fill=True)
 
 
+def test_draw_contours_annotate_default(aia171_test_map):
+    reference_fig = Figure()
+    reference_ax = reference_fig.add_subplot(projection=aia171_test_map)
+    aia171_test_map.plot(axes=reference_ax)
+
+    fig = Figure()
+    ax = fig.add_subplot(projection=aia171_test_map)
+    aia171_test_map.draw_contours(u.Quantity([50], 'percent'), axes=ax)
+
+    assert ax.get_title() == reference_ax.get_title()
+    assert ax.coords[0].get_axislabel() == reference_ax.coords[0].get_axislabel()
+    assert ax.coords[1].get_axislabel() == reference_ax.coords[1].get_axislabel()
+
+
+def test_draw_contours_annotate_false(aia171_test_map):
+    fig = Figure()
+    ax = fig.add_subplot(projection=aia171_test_map)
+    aia171_test_map.draw_contours(u.Quantity([50], 'percent'), axes=ax, annotate=False)
+    assert ax.get_title() == ''
+
+
+def test_draw_contours_overlay_after_plot(aia171_test_map):
+    fig = Figure()
+    ax = fig.add_subplot(projection=aia171_test_map)
+    aia171_test_map.plot(axes=ax)
+    title_before = ax.get_title()
+    xlabel_before = ax.coords[0].get_axislabel()
+    ylabel_before = ax.coords[1].get_axislabel()
+
+    cs = aia171_test_map.draw_contours(u.Quantity(np.arange(10, 90, 20), 'percent'), axes=ax)
+
+    assert ax.get_title() == title_before
+    assert ax.coords[0].get_axislabel() == xlabel_before
+    assert ax.coords[1].get_axislabel() == ylabel_before
+    assert cs is not None
+    assert len(cs.levels) > 0
+
+
 @figure_test
 def test_heliographic_peek(heliographic_test_map):
     heliographic_test_map.peek()

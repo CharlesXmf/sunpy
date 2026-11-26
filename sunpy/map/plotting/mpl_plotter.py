@@ -320,7 +320,8 @@ class MapPlotter:
         contour_args.pop('interpolation')
         return contour_args
 
-    def draw_contours(self, levels, axes=None, *, fill=False, **contour_args):
+    def draw_contours(self, levels, axes=None, *, fill=False, annotate=True,
+                      title=True, **contour_args):
         """
         Draw contours of the data.
 
@@ -337,6 +338,11 @@ class MapPlotter:
             Determines the style of the contours:
             - If `False` (default), contours are drawn as lines using :meth:`~matplotlib.axes.Axes.contour`.
             - If `True`, contours are drawn as filled regions using :meth:`~matplotlib.axes.Axes.contourf`.
+        annotate : `bool`, optional
+            If `True` (default), sets the plot title and axis labels in the
+            same way as `plot`.
+        title : `str`, `bool`, optional
+            The plot title. If `True`, uses the default title for this map.
 
         Returns
         -------
@@ -352,6 +358,7 @@ class MapPlotter:
         contour_args = self._update_contour_args(contour_args)
 
         axes = self._check_axes(axes)
+        self._annotate_axes(axes, annotate=annotate, title=title)
         levels = self.smap._process_levels_arg(levels)
 
         # Pixel indices
@@ -531,18 +538,8 @@ class MapPlotter:
 
         # Anything left in plot_settings is given to imshow
         imshow_args = plot_settings
-        if annotate:
-            if title is True:
-                title = plot_settings_title
-
-            if title:
-                axes.set_title(title)
-
-            # WCSAxes has unit identifiers on the tick labels, so no need
-            # to add unit information to the label
-            ctype = axes.wcs.wcs.ctype
-            axes.coords[0].set_axislabel(axis_labels_from_ctype(ctype[0], None))
-            axes.coords[1].set_axislabel(axis_labels_from_ctype(ctype[1], None))
+        self._annotate_axes(axes, annotate=annotate, title=title,
+                            plot_settings_title=plot_settings_title)
 
         # Take a deep copy here so that a norm in imshow_kwargs doesn't get modified
         # by setting it's vmin and vmax
@@ -666,6 +663,30 @@ class MapPlotter:
                 plt.sci(ret)
 
         return ret
+
+    def _plot_settings_title(self):
+        if 'title' in self.plot_settings:
+            return self.plot_settings['title']
+        return self.smap.latex_name
+
+    def _annotate_axes(self, axes, *, annotate=True, title=True,
+                       plot_settings_title=None):
+        if not annotate:
+            return
+
+        if title is True:
+            if plot_settings_title is None:
+                plot_settings_title = self._plot_settings_title()
+            title = plot_settings_title
+
+        if title:
+            axes.set_title(title)
+
+        # WCSAxes has unit identifiers on the tick labels, so no need
+        # to add unit information to the label
+        ctype = axes.wcs.wcs.ctype
+        axes.coords[0].set_axislabel(axis_labels_from_ctype(ctype[0], None))
+        axes.coords[1].set_axislabel(axis_labels_from_ctype(ctype[1], None))
 
     def _check_axes(self, axes, warn_different_wcs=False):
         """
