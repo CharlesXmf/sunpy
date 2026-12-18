@@ -100,6 +100,19 @@ def test_remove_composite_map(composite_test_map):
         composite_test_map.get_map(1)
 
 
+def test_add_map_to_empty_composite(aia171_test_map, hmi_test_map):
+    # deepcopy for thread safety because CompositeMap mutates maps
+    composite = sunpy.map.CompositeMap(copy.deepcopy(aia171_test_map))
+    assert composite.get_zorder(0) == 0
+    composite.remove_map(0)
+    added = copy.deepcopy(aia171_test_map)
+    composite.add_map(added)
+    assert composite.get_map(0) is added
+    assert composite.get_zorder(0) == 0
+    composite.add_map(copy.deepcopy(hmi_test_map))
+    assert composite.get_zorder() == [0, 10]
+
+
 def test_get_composite_map(composite_test_map, aia171_test_map, hmi_test_map):
     assert composite_test_map.get_map(0) == aia171_test_map
     assert composite_test_map.get_map(1) == hmi_test_map
